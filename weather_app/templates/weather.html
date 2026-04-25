@@ -1,0 +1,267 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .glow-card {
+            animation: glow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-sky-700 text-white">
+
+    <!-- Background Effects -->
+    <div class="fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute top-10 left-10 w-40 h-40 bg-blue-400 rounded-full blur-3xl opacity-20"></div>
+        <div class="absolute bottom-20 right-10 w-60 h-60 bg-cyan-300 rounded-full blur-3xl opacity-20"></div>
+        <div class="absolute top-1/2 left-1/2 w-72 h-72 bg-indigo-500 rounded-full blur-3xl opacity-20"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+
+        <!-- Header -->
+        <div class="text-center fade-up">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4">
+                Weather Forecast
+            </h1>
+            <p class="text-blue-100 text-base md:text-lg max-w-2xl mx-auto">
+                Search any city and get real-time weather updates with temperature, humidity, wind speed, pressure and visibility.
+            </p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="max-w-2xl mx-auto mt-8 fade-up">
+            <form method="POST" class="bg-white/10 backdrop-blur-xl p-3 rounded-2xl border border-white/20 shadow-2xl flex flex-col sm:flex-row gap-3">
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    name="city"
+                    placeholder="Enter city name, example: Dhaka"
+                    required
+                    class="w-full px-5 py-4 rounded-xl bg-white text-gray-800 placeholder-gray-500 outline-none focus:ring-4 focus:ring-cyan-300"
+                >
+
+                <button
+                    type="submit"
+                    class="px-8 py-4 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold transition duration-300 hover:scale-105"
+                >
+                    Search
+                </button>
+            </form>
+        </div>
+
+        <!-- Search Result -->
+        {% if weather %}
+            <div class="max-w-4xl mx-auto mt-10 fade-up">
+
+                {% if weather.error %}
+                    <div class="bg-red-500/80 backdrop-blur-xl text-white text-center rounded-2xl p-5 shadow-xl">
+                        <h2 class="text-xl font-bold">Oops!</h2>
+                        <p class="mt-2">{{ weather.error }}</p>
+                    </div>
+                {% else %}
+
+                    <div class="bg-white/15 backdrop-blur-2xl border border-white/20 rounded-3xl p-6 md:p-8 shadow-2xl glow-card">
+
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+
+                            <!-- Left -->
+                            <div class="text-center md:text-left">
+                                <p class="text-cyan-200 font-semibold mb-2">Current Weather</p>
+
+                                <h2 class="text-3xl md:text-4xl font-bold">
+                                    {{ weather.city }}, {{ weather.country }}
+                                </h2>
+
+                                <p class="text-blue-100 mt-2 text-lg">
+                                    {{ weather.description }}
+                                </p>
+
+                                <div class="flex items-center justify-center md:justify-start mt-4">
+                                    <img
+                                        src="https://openweathermap.org/img/wn/{{ weather.icon }}@4x.png"
+                                        alt="Weather Icon"
+                                        class="w-28 h-28 float-animation"
+                                    >
+
+                                    <h3 class="text-6xl md:text-7xl font-extrabold">
+                                        {{ weather.temperature }}°C
+                                    </h3>
+                                </div>
+
+                                <p class="text-blue-100 mt-2">
+                                    Feels like {{ weather.feels_like }}°C
+                                </p>
+                            </div>
+
+                            <!-- Right Details -->
+                            <div class="grid grid-cols-2 gap-4">
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Humidity</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.humidity }}%</h4>
+                                </div>
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Wind Speed</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.wind }} m/s</h4>
+                                </div>
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Pressure</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.pressure }} hPa</h4>
+                                </div>
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Visibility</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.visibility }} km</h4>
+                                </div>
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Min Temp</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.min_temp }}°C</h4>
+                                </div>
+
+                                <div class="bg-white/15 rounded-2xl p-4">
+                                    <p class="text-blue-100 text-sm">Max Temp</p>
+                                    <h4 class="text-2xl font-bold">{{ weather.max_temp }}°C</h4>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+        <!-- Default Countries / Cities -->
+        <div class="mt-14 fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold">
+                        Popular City Weather
+                    </h2>
+                    <p class="text-blue-100 mt-1">
+                        These weather cards will always show by default.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {% for item in default_weather %}
+                    <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-xl hover:bg-white/20 transition duration-300 hover:-translate-y-2">
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-2xl font-bold">
+                                    {{ item.city }}
+                                </h3>
+                                <p class="text-blue-100">
+                                    {{ item.country }}
+                                </p>
+                            </div>
+
+                            <img
+                                src="https://openweathermap.org/img/wn/{{ item.icon }}@2x.png"
+                                alt="Weather Icon"
+                                class="w-20 h-20 float-animation"
+                            >
+                        </div>
+
+                        <div class="mt-4">
+                            <h4 class="text-5xl font-extrabold">
+                                {{ item.temperature }}°C
+                            </h4>
+
+                            <p class="text-blue-100 mt-2">
+                                {{ item.description }}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-5">
+
+                            <div class="bg-white/10 rounded-xl p-3">
+                                <p class="text-xs text-blue-100">Humidity</p>
+                                <p class="font-bold">{{ item.humidity }}%</p>
+                            </div>
+
+                            <div class="bg-white/10 rounded-xl p-3">
+                                <p class="text-xs text-blue-100">Wind</p>
+                                <p class="font-bold">{{ item.wind }} m/s</p>
+                            </div>
+
+                            <div class="bg-white/10 rounded-xl p-3">
+                                <p class="text-xs text-blue-100">Pressure</p>
+                                <p class="font-bold">{{ item.pressure }} hPa</p>
+                            </div>
+
+                            <div class="bg-white/10 rounded-xl p-3">
+                                <p class="text-xs text-blue-100">Feels Like</p>
+                                <p class="font-bold">{{ item.feels_like }}°C</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
